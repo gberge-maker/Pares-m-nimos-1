@@ -1,0 +1,253 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, BookOpen, lightbulb, Info, FlaskConical } from 'lucide-react';
+
+const slides = [
+  {
+    type: 'title',
+    title: 'Gramática Reflexiva',
+    subtitle: 'Laboratorio de Sintaxis: Pares Mínimos',
+    author: 'Bachillerato | Prof. Georgina',
+    bg: 'bg-slate-900',
+    textColor: 'text-white'
+  },
+  {
+    type: 'pair',
+    id: 1,
+    title: 'Par Mínimo 1',
+    examples: [
+      { label: 'a', text: 'Juan esperó ', highlight: 'un taxi.' },
+      { label: 'b', text: 'Juan esperó ', highlight: 'un minuto.' }
+    ]
+  },
+  {
+    type: 'solution',
+    id: 1,
+    keywords: ['CD', 'CC Tiempo', 'Transitividad'],
+    explanation: 'En (a), "un taxi" es el objeto paciente (admite pasiva). En (b), "un minuto" expresa duración temporal. Los SN de medida/tiempo no suelen ser CD.',
+    norm: 'Los sintagmas que cuantifican tiempo o medida suelen ser complementos de medida o CC.'
+  },
+  {
+    type: 'pair',
+    id: 2,
+    title: 'Par Mínimo 2',
+    examples: [
+      { label: 'a', text: 'Comió ', highlight: 'en Vilanova i la Geltrú.' },
+      { label: 'b', text: 'Vivió ', highlight: 'en Vilanova i la Geltrú.' }
+    ]
+  },
+  {
+    type: 'solution',
+    id: 2,
+    keywords: ['Adjunto', 'Argumento', 'CLA'],
+    explanation: 'En (a), el lugar es opcional (Adjunto). En (b), el verbo "vivir" exige semánticamente una ubicación (Argumento / Complemento de Lugar Argumental).',
+    norm: 'La obligatoriedad semántica distingue al argumento del adjunto.'
+  },
+  {
+    type: 'pair',
+    id: 3,
+    title: 'Par Mínimo 3',
+    examples: [
+      { label: 'a', text: 'Juan ', highlight: 'pesa' , suffix: ' naranjas.' },
+      { label: 'b', text: 'Juan ', highlight: 'pesa' , suffix: ' mucho.' }
+    ]
+  },
+  {
+    type: 'solution',
+    id: 3,
+    keywords: ['Transitivo', 'C. de Medida Argumental', 'Cuantificador'],
+    explanation: 'En (a), el verbo es transitivo (acción sobre objeto). En (b), indica un estado y "mucho" funciona como cuantificador de una magnitud física.',
+    norm: 'La función cambia según si el verbo expresa proceso activo o propiedad estativa.'
+  },
+  {
+    type: 'pair',
+    id: 4,
+    title: 'Par Mínimo 4',
+    examples: [
+      { label: 'a', text: 'Juan ', highlight: 'estudia', suffix: ' la lección.' },
+      { label: 'b', text: 'Juan ', highlight: 'sabe', suffix: ' la lección.' }
+    ]
+  },
+  {
+    type: 'solution',
+    id: 4,
+    keywords: ['CD', 'Verbo estativo', 'Sujeto experimentante'],
+    explanation: 'En (a), hay una acción deliberada. En (b), "saber" es un proceso mental interno donde el sujeto no "hace", sino que "experimenta" un estado cognitivo.',
+    norm: 'Los verbos estativos de conocimiento asignan el papel de experimentante al sujeto.'
+  },
+  {
+    type: 'pair',
+    id: 5,
+    title: 'Par Mínimo 5',
+    examples: [
+      { label: 'a', text: 'Juan sabe ', highlight: 'latín.' },
+      { label: 'b', text: 'Juan sabe ', highlight: 'mucho.' }
+    ]
+  },
+  {
+    type: 'solution',
+    id: 5,
+    keywords: ['Alternancia argumental', 'CD', 'CC Cantidad'],
+    explanation: 'Se observa una alternancia: en (a) el argumento es un tema (CD); en (b) se cuantifica la competencia mediante un adverbio o pronombre neutro.',
+    norm: 'La alternancia permite que un verbo transite de un objeto temático a una cuantificación de grado.'
+  },
+  {
+    type: 'pair',
+    id: 6,
+    title: 'Par Mínimo 6',
+    examples: [
+      { label: 'a', text: '', highlight: 'Reside', suffix: ' allí.' },
+      { label: 'b', text: '', highlight: 'Va', suffix: ' allí.' }
+    ]
+  },
+  {
+    type: 'solution',
+    id: 6,
+    keywords: ['Ubicación / Meta'],
+    explanation: 'En (a), el adverbio indica el lugar de reposo (Ubicación). En (b), el verbo de movimiento exige un destino o punto de llegada (Meta).',
+    norm: 'La semántica del verbo (reposo vs. movimiento) determina si el argumento es de ubicación o de meta.'
+  }
+];
+
+const App = () => {
+  const [current, setCurrent] = useState(0);
+
+  const next = () => setCurrent((prev) => (prev < slides.length - 1 ? prev + 1 : prev));
+  const prev = () => setCurrent((prev) => (prev > 0 ? prev - 1 : prev));
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') next();
+      if (e.key === 'ArrowLeft') prev();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const slide = slides[current];
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-slate-100 p-4 md:p-8 font-sans">
+      <div className="w-full max-w-5xl aspect-[16/10] bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col relative border border-slate-200">
+        
+        {/* Progress Bar */}
+        <div className="absolute top-0 left-0 w-full h-1 bg-slate-200">
+          <div 
+            className="h-full bg-indigo-600 transition-all duration-300" 
+            style={{ width: `${((current + 1) / slides.length) * 100}%` }}
+          />
+        </div>
+
+        {/* Content */}
+        <div className={`flex-grow flex flex-col p-12 ${slide.bg || 'bg-white'}`}>
+          {slide.type === 'title' ? (
+            <div className="flex flex-col items-center justify-center h-full text-center space-y-6">
+              <div className="p-4 bg-indigo-500/20 rounded-2xl mb-4">
+                <BookOpen size={64} className="text-indigo-400" />
+              </div>
+              <h1 className="text-7xl font-bold tracking-tight text-white">{slide.title}</h1>
+              <div className="h-1 w-24 bg-indigo-500"></div>
+              <p className="text-3xl text-indigo-200 font-light">{slide.subtitle}</p>
+              <p className="text-xl text-slate-400 mt-12">{slide.author}</p>
+            </div>
+          ) : slide.type === 'pair' ? (
+            <div className="flex flex-col h-full">
+              <div className="flex items-center space-x-4 mb-8">
+                <FlaskConical className="text-indigo-600" size={32} />
+                <h2 className="text-3xl font-bold text-slate-800 uppercase tracking-widest">{slide.title}</h2>
+              </div>
+              <div className="flex-grow flex flex-col justify-center space-y-12">
+                {slide.examples.map((ex, i) => (
+                  <div key={i} className="flex items-center space-x-8 group">
+                    <span className="text-4xl font-serif italic text-slate-400 group-hover:text-indigo-500 transition-colors w-12 text-center">
+                      {ex.label})
+                    </span>
+                    <div className="text-5xl md:text-6xl text-slate-700 font-medium tracking-tight">
+                      {ex.text}
+                      <span className="text-indigo-600 border-b-4 border-indigo-200 pb-1">{ex.highlight}</span>
+                      {ex.suffix}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-auto text-slate-400 flex items-center space-x-2 animate-pulse">
+                <Info size={18} />
+                <span>Reflexiona: ¿Qué cambia entre (a) y (b)?</span>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col h-full">
+              <div className="flex items-center space-x-4 mb-8">
+                <lightbulb className="text-amber-500" size={32} />
+                <h2 className="text-3xl font-bold text-slate-800 uppercase tracking-widest">Solución Técnica</h2>
+              </div>
+              
+              <div className="flex-grow flex flex-col space-y-8">
+                {/* Keywords */}
+                <div className="flex flex-wrap gap-4">
+                  {slide.keywords.map((kw, i) => (
+                    <span key={i} className="px-6 py-2 bg-indigo-100 text-indigo-700 rounded-full font-bold text-lg border border-indigo-200 shadow-sm">
+                      {kw}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Explanation */}
+                <div className="bg-slate-50 border-l-8 border-indigo-500 p-8 rounded-r-2xl shadow-inner">
+                  <p className="text-3xl leading-relaxed text-slate-700">
+                    {slide.explanation}
+                  </p>
+                </div>
+
+                {/* Generic Norm */}
+                <div className="mt-auto p-6 bg-amber-50 border border-amber-200 rounded-2xl flex items-start space-x-4">
+                  <div className="p-2 bg-amber-100 rounded-lg text-amber-600 mt-1">
+                    <Info size={20} />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-amber-800 text-lg uppercase mb-1">Norma Genérica</h4>
+                    <p className="text-xl text-amber-900/80 italic">
+                      {slide.norm}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Navigation Controls */}
+        <div className="bg-slate-50 border-t border-slate-200 p-6 flex items-center justify-between px-12">
+          <div className="text-slate-500 font-medium text-lg tracking-widest uppercase">
+            {current + 1} / {slides.length}
+          </div>
+          <div className="flex space-x-4">
+            <button 
+              onClick={prev}
+              disabled={current === 0}
+              className={`p-4 rounded-full transition-all ${current === 0 ? 'text-slate-300' : 'text-slate-700 hover:bg-slate-200 hover:scale-110 active:scale-95'}`}
+            >
+              <ChevronLeft size={32} />
+            </button>
+            <button 
+              onClick={next}
+              disabled={current === slides.length - 1}
+              className={`p-4 rounded-full transition-all ${current === slides.length - 1 ? 'text-slate-300' : 'text-indigo-600 hover:bg-indigo-50 hover:scale-110 active:scale-95'}`}
+            >
+              <ChevronRight size={32} />
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Keyboard Hint */}
+      <div className="mt-8 text-slate-400 flex items-center space-x-3 text-sm tracking-widest uppercase">
+        <kbd className="px-2 py-1 bg-white border border-slate-300 rounded shadow-sm">←</kbd>
+        <span>Atrás</span>
+        <kbd className="px-2 py-1 bg-white border border-slate-300 rounded shadow-sm">→</kbd>
+        <span>Siguiente / Espacio</span>
+      </div>
+    </div>
+  );
+};
+
+export default App;
